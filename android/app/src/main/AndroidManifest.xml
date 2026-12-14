@@ -42,6 +42,11 @@
             </intent-filter>
         </activity>
 
+        <!-- WorkManager uses a single Room instance. Do not merge Room's direct-boot invalidation service. -->
+        <service
+            android:name="androidx.room.MultiInstanceInvalidationService"
+            tools:node="remove" />
+
         <receiver
             android:name="com.aureus.moneytracking.platform.ReminderReceiver"
             android:exported="false" />

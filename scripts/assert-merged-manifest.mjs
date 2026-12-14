@@ -117,7 +117,8 @@ function checkComponents(application, merged) {
   for (const component of [...all(application, 'receiver'), ...all(application, 'service')]) {
     const name = qualified(component);
     const service = component.tag === 'service';
-    assert.ok(['false', undefined].includes(component.attrs['android:directBootAware']), 'Ledger needs credential-protected storage');
+    assert.equal(component.attrs['android:directBootAware'] ?? 'false', 'false', `${name}: android:directBootAware must be false for credential-protected storage`);
+    if (!merged && service && name === 'androidx.room.MultiInstanceInvalidationService' && component.attrs['tools:node'] === 'remove') continue;
     if (merged && systemComponents.has(name)) {
       assert.equal(service, name.endsWith('Service'));
       requireAttributes(component, { exported: 'true', permission: `android.permission.${systemComponents.get(name)}` });
