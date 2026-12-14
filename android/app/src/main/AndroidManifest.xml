@@ -42,9 +42,10 @@
             </intent-filter>
         </activity>
 
-        <!-- WorkManager uses a single Room instance. Do not merge Room's direct-boot invalidation service. -->
+        <!-- This marker removes Room's unused direct-boot service, so lint need not resolve its class. -->
         <service
             android:name="androidx.room.MultiInstanceInvalidationService"
+            tools:ignore="MissingClass"
             tools:node="remove" />
 
         <receiver
