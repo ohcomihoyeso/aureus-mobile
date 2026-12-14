@@ -32,33 +32,31 @@ import com.aureus.moneytracking.ui.design.*
 import kotlinx.coroutines.launch
 
 @Composable
-fun TransactionScreen(state: ScreenState, actions: AppActions, request: EntryRequest) {
-    key(request.toString()) {
-        val generation = rememberSaveable { state.ready.generation }
-        val snapshot = state.snapshot
-        val source = remember(snapshot, request) {
-            when (request) {
-                is EntryRequest.Edit -> snapshot.transactions.find { it.id == request.id }
-                is EntryRequest.Repeat -> snapshot.transactions.find { it.id == request.id }
-                else -> null
-            }
+fun TransactionScreen(state: ScreenState, actions: AppActions, request: EntryRequest) = key(request.toString()) {
+    val generation = rememberSaveable { state.ready.generation }
+    val snapshot = state.snapshot
+    val source = remember(snapshot, request) {
+        when (request) {
+            is EntryRequest.Edit -> snapshot.transactions.find { it.id == request.id }
+            is EntryRequest.Repeat -> snapshot.transactions.find { it.id == request.id }
+            else -> null
         }
-        val original = source.takeIf { request is EntryRequest.Edit }
-        val originalDay = original?.date?.atZone(state.zone)?.toLocalDate()
-        val seed: EntryForm? = when (request) {
-            is EntryRequest.New -> EntryForm.new(request, state.today)
-            is EntryRequest.Edit -> original?.let { it.form(it.date.atZone(state.zone).toLocalDate()) }
-            is EntryRequest.Repeat -> source?.form(state.today)
-            is EntryRequest.Favorite -> snapshot.templates.find { it.id == request.id }?.form(state.today)
+    }
+    val original = source.takeIf { request is EntryRequest.Edit }
+    val originalDay = original?.date?.atZone(state.zone)?.toLocalDate()
+    val seed: EntryForm? = when (request) {
+        is EntryRequest.New -> EntryForm.new(request, state.today)
+        is EntryRequest.Edit -> original?.let { it.form(it.date.atZone(state.zone).toLocalDate()) }
+        is EntryRequest.Repeat -> source?.form(state.today)
+        is EntryRequest.Favorite -> snapshot.templates.find { it.id == request.id }?.form(state.today)
+    }
+    val originalInstant = rememberSaveable { original?.date?.toString().orEmpty() }
+    if (seed == null || generation != state.ready.generation) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = PageGutter)) {
+            ScreenHeader("Transaksi", onBack = actions::back)
+            InlineError("Data transaksi sudah berubah atau tidak tersedia. Kembali dan buka lagi.")
         }
-        val originalInstant = rememberSaveable { original?.date?.toString().orEmpty() }
-        if (seed == null || generation != state.ready.generation) {
-            Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = PageGutter)) {
-                ScreenHeader("Transaksi", onBack = actions::back)
-                InlineError("Data transaksi sudah berubah atau tidak tersedia. Kembali dan buka lagi.")
-            }
-            return@key
-        }
+    } else {
         var initial by rememberSaveable(stateSaver = EntryForm.Saver) { mutableStateOf<EntryForm>(seed) }
         var form by rememberSaveable(stateSaver = EntryForm.Saver) { mutableStateOf<EntryForm>(seed) }
         val stale = original != null && (original.date.toString() != originalInstant || seed.copy(date = initial.date) != initial)
