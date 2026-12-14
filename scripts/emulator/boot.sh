@@ -6,6 +6,9 @@ exec > >(tee "$EVIDENCE/boot.log") 2>&1
 
 image='system-images;android-36;google_apis;x86_64'
 emulator="$ANDROID_HOME/emulator/emulator"
+# Headless QEMU still links PulseAudio on Ubuntu runners.
+sudo apt-get update
+sudo apt-get install --yes --no-install-recommends libpulse0
 sudo chgrp "$(id -gn)" /dev/kvm
 sudo chmod g+rw /dev/kvm
 "$emulator" -accel-check
